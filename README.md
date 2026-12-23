@@ -1,6 +1,6 @@
 # Forma
 
-[Open the live demo](https://forma-eight-sepia.vercel.app)
+[Open the live demo](https://formaelite.vercel.app)
 
 A MERN web application for sharing software projects and collecting feedback. A developer can publish a project without building a portfolio site. Visitors can find examples by technology, explore a creator's work and ask questions.
 
