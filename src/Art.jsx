@@ -187,7 +187,17 @@ const artwork = {
   flow: Flow,
 };
 
-export function Cover({ project: { cover, title } }) {
+export function Cover({ project: { cover, title, thumbnail, thumbnailUrl } }) {
+  if (thumbnail || thumbnailUrl)
+    return (
+      <div className="cover custom">
+        <img
+          src={thumbnail || thumbnailUrl}
+          alt={title + " thumbnail"}
+          loading="lazy"
+        />
+      </div>
+    );
   const Icon = themes[cover],
     Background = artwork[cover];
   return (

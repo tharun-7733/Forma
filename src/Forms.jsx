@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Cover, themes } from "./Art";
+import { Thumbnail } from "./Thumbnail";
 export const categories = [
   "Developer tools",
   "Productivity",
@@ -54,26 +54,20 @@ export function Account({ register, open, submit, busy }) {
   );
 }
 export function Editor({ project = {}, submit, busy }) {
-  const [cover, setCover] = useState(project.cover || "wave");
+  const [processing, setProcessing] = useState(false);
   const [title, setTitle] = useState(project.title || "");
   return (
     <>
       <h2>{project._id ? "Edit project" : "Publish a project"}</h2>
-      <form onSubmit={(e) => submit(e, "save")}>
-        <Cover project={{ cover, title: title || "Your project" }} />
-        <div className="swatches">
-          {Object.keys(themes).map((theme) => (
-            <button
-              key={theme}
-              type="button"
-              aria-label={theme + " cover"}
-              aria-pressed={cover === theme}
-              onClick={() => setCover(theme)}
-              className={theme}
-            />
-          ))}
-        </div>
-        <input type="hidden" name="cover" value={cover} />
+      <form
+        onSubmit={(e) => (processing ? e.preventDefault() : submit(e, "save"))}
+      >
+        <Thumbnail
+          project={project}
+          title={title}
+          processing={processing}
+          setProcessing={setProcessing}
+        />
         <label>
           Project name
           <input
@@ -122,7 +116,7 @@ export function Editor({ project = {}, submit, busy }) {
             placeholder="https://"
           />
         </label>
-        <button className="primary" disabled={busy}>
+        <button className="primary" disabled={busy || processing}>
           {project._id ? "Save changes" : "Publish project"}
         </button>
       </form>

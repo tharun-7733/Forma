@@ -10,7 +10,7 @@ A MERN web application for sharing software projects and collecting feedback. A 
 
 1. Search for **Web Audio**, open **Sonora** and select the author's name to view their projects. Clear the search or use Explore to return.
 2. Select **Sign in → New here? Create an account**. Open **My projects → Edit profile** to add a bio.
-3. Select **Publish project**, choose a cover and enter a title, description, category and technologies. Add a repository or live demo URL if available.
+3. Select **Publish project**, choose a theme or upload a JPG, PNG or WebP (up to 8 MB, cropped to 960 × 480) and enter a title, description, category and technologies. Add a repository or live demo URL if available.
 4. Open a project to give or remove kudos and post a comment. Sort the gallery by kudos, discussion or publication time.
 5. Open your own project to edit it or confirm deletion. Sign out from **My projects**.
 
@@ -99,7 +99,7 @@ Writes require JSON. Validation failures return 400, missing authentication retu
 
 ## Known limitations
 
-The gallery loads all projects and filters in the browser. Embedded discussions and voter lists suit a small demonstration dataset. Larger deployments need pagination and bounded data growth. Project views use dialogs without shareable URLs. Accounts have no email verification or password recovery. There are no file uploads or live push updates. The demo assumes HTTPS at the hosting proxy. Request limits are per process and there is no content moderation.
+The gallery loads all projects and filters in the browser. Embedded discussions and voter lists suit a small demonstration dataset. Larger deployments need pagination and bounded data growth. Project views use dialogs without shareable URLs. Accounts have no email verification or password recovery. Thumbnail uploads are compressed JPEGs stored with each project. There are no live push updates. The demo assumes HTTPS at the hosting proxy. Request limits are per process and there is no content moderation.
 
 ## AI development experience
 

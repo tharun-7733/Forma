@@ -4,7 +4,22 @@ import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auth, requireUser, publicFields } from "./auth.js";
+const thumbnail = z
+  .string()
+  .max(400000)
+  .refine((value) => {
+    if (!value) return true;
+    if (!value.startsWith("data:image/jpeg;base64,")) return false;
+    const bytes = Buffer.from(value.slice(23), "base64");
+    return (
+      bytes.length > 100 &&
+      bytes.readUInt16BE(0) === 0xffd8 &&
+      bytes.readUInt16BE(bytes.length - 2) === 0xffd9
+    );
+  }, "Choose a valid JPEG thumbnail")
+  .default("");
 const project = z.object({
+  thumbnail,
   title: z.string().trim().min(2).max(60),
   description: z.string().trim().min(10).max(1600),
   tags: z.array(z.string().trim().min(1).max(24)).min(1).max(6),
@@ -49,7 +64,7 @@ export function createApp(db) {
       res.status(503).json({ status: "unavailable" });
     }
   });
-  api.use(express.json({ limit: "32kb" }));
+  api.use(express.json({ limit: "430kb" }));
   api.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
     if (
@@ -72,6 +87,9 @@ export function createApp(db) {
     const byId = new Map(authors.map((a) => [a._id, a]));
     return rows.map(({ votes, comments, owner, ...p }) => ({
       ...p,
+      ...(p.imageId
+        ? { thumbnailUrl: "/api/thumbnails/" + p._id + "?v=" + p.imageId }
+        : {}),
       author: byId.get(owner),
       kudos: votes.length,
       liked: votes.includes(viewer),
@@ -87,12 +105,27 @@ export function createApp(db) {
     }));
   }
   api.get("/projects", async (req, res) => {
-    const rows = await projects.find({}).sort({ created: -1 }).toArray();
+    const rows = await projects
+      .find({}, { projection: { thumbnail: 0 } })
+      .sort({ created: -1 })
+      .toArray();
     res.json(await present(rows, req.user?._id));
   });
+  api.get("/thumbnails/:id", async (req, res) => {
+    const row = await projects.findOne(
+      { _id: req.params.id },
+      { projection: { thumbnail: 1 } },
+    );
+    if (!row?.thumbnail) return res.sendStatus(404);
+    res.type("image/jpeg").send(Buffer.from(row.thumbnail.slice(23), "base64"));
+  });
+  function fields(body) {
+    const input = project.parse(body);
+    return { ...input, imageId: input.thumbnail ? randomUUID() : null };
+  }
   api.post("/projects", requireUser, async (req, res) => {
     const data = {
-      ...project.parse(req.body),
+      ...fields(req.body),
       _id: randomUUID(),
       owner: req.user._id,
       created: new Date(),
@@ -112,7 +145,7 @@ export function createApp(db) {
   api.put("/projects/:id", requireUser, async (req, res) => {
     const result = await projects.updateOne(
       { _id: req.params.id, owner: req.user._id },
-      { $set: project.parse(req.body) },
+      { $set: fields(req.body) },
     );
     if (!result.matchedCount) return missing(res);
     res.json({ _id: req.params.id });

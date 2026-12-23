@@ -50,7 +50,16 @@ test("sign up, edit profile, publish, react, comment, edit and remove", async ({
   await page.getByLabel("Project name").fill("Test studio");
   await page.getByLabel("Description").fill("An example project description");
   await page.getByLabel("Technologies").fill("React,Express");
+  await page
+    .getByLabel("Custom thumbnail")
+    .setInputFiles("public/sculpture.png");
+  await expect(dialog.getByAltText("Test studio thumbnail")).toBeVisible();
   await button("Publish project");
+  await expect(page.locator("article .custom img")).toHaveJSProperty(
+    "naturalWidth",
+    960,
+  );
+
   await button("Give kudos");
   await expect(dialog.getByLabel("Remove kudos")).toBeVisible();
   await page.getByRole("textbox", { name: "Comment" }).fill("Test feedback");
@@ -62,6 +71,11 @@ test("sign up, edit profile, publish, react, comment, edit and remove", async ({
   await expect(
     dialog.getByRole("heading", { name: "Updated studio" }),
   ).toBeVisible();
+  await expect(dialog.getByAltText("Updated studio thumbnail")).toBeVisible();
+  await button("Edit project");
+  await button("mint cover");
+  await button("Save changes");
+  await expect(dialog.locator(".cover.mint")).toBeVisible();
   await button("Delete project");
   await button("Confirm deletion");
   await expect(page.getByText("No projects here yet")).toBeVisible();
