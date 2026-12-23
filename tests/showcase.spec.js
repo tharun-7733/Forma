@@ -54,7 +54,19 @@ test("sign up, edit profile, publish, react, comment, edit and remove", async ({
     .getByLabel("Custom thumbnail")
     .setInputFiles("public/sculpture.png");
   await expect(dialog.getByAltText("Test studio thumbnail")).toBeVisible();
+  await page
+    .getByLabel("GitHub repository")
+    .fill("https://github.com/tharun-7733/Forma.git");
+  await page.getByLabel("Live demo URL").fill("https://example.com/");
   await button("Publish project");
+  await expect(dialog.getByText("View on GitHub")).toHaveAttribute(
+    "href",
+    "https://github.com/tharun-7733/Forma",
+  );
+  await expect(dialog.getByText("Live demo", { exact: true })).toHaveAttribute(
+    "href",
+    "https://example.com/",
+  );
   await expect(page.locator("article .custom img")).toHaveJSProperty(
     "naturalWidth",
     960,
@@ -73,9 +85,15 @@ test("sign up, edit profile, publish, react, comment, edit and remove", async ({
   ).toBeVisible();
   await expect(dialog.getByAltText("Updated studio thumbnail")).toBeVisible();
   await button("Edit project");
+  await expect(page.getByLabel("GitHub repository")).toHaveValue(
+    "https://github.com/tharun-7733/Forma",
+  );
+  await page.getByLabel("GitHub repository").clear();
   await button("mint cover");
   await button("Save changes");
   await expect(dialog.locator(".cover.mint")).toBeVisible();
+  await expect(dialog.getByText("View on GitHub")).toHaveCount(0);
+  await expect(dialog.getByText("Live demo", { exact: true })).toBeVisible();
   await button("Delete project");
   await button("Confirm deletion");
   await expect(page.getByText("No projects here yet")).toBeVisible();

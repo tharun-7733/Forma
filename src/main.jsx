@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import {
+  Github,
+  ExternalLink,
   Plus,
   Heart,
   MessageCircle,
@@ -350,14 +352,31 @@ function App() {
               </footer>
               <p className="description">{selected.description}</p>
               {tags(selected)}
-              {selected.url && (
-                <a
-                  href={selected.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  Visit project ↗
-                </a>
+              {(selected.githubUrl || selected.url) && (
+                <div className="project-links">
+                  {selected.githubUrl && (
+                    <a
+                      className="outline"
+                      href={selected.githubUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <Github size={17} />
+                      View on GitHub
+                    </a>
+                  )}
+                  {selected.url && (
+                    <a
+                      className="outline"
+                      href={selected.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      <ExternalLink size={17} />
+                      Live demo
+                    </a>
+                  )}
+                </div>
               )}
               {me?._id === selected.author._id && (
                 <div className="manage">

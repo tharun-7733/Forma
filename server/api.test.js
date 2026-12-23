@@ -106,6 +106,24 @@ test("Forma API with MongoDB", async (t) => {
       );
     },
   );
+  await t.test("repository validation and legacy URLs", async () => {
+    for (const githubUrl of [
+      "https://github.com/owner",
+      "https://example.com/owner/project",
+      "https://github.com/owner/project/issues",
+    ])
+      await call("PUT", path, 400, { ...project, githubUrl }, owner);
+    await call(
+      "PUT",
+      path,
+      200,
+      { ...project, url: "https://github.com/owner/project.git" },
+      owner,
+    );
+    const { data } = await call("GET", path, 200);
+    assert.equal(data.githubUrl, "https://github.com/owner/project");
+    assert.equal(data.url, "");
+  });
   await t.test("kudos are idempotent and comments persist", async () => {
     for (const liked of [true, true])
       await call("PUT", path + "/kudos", 200, { liked }, other);

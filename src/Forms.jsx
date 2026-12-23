@@ -1,3 +1,4 @@
+import { repositoryUrl, repositoryHint } from "../shared/repository.js";
 import React, { useState } from "react";
 import { Thumbnail } from "./Thumbnail";
 export const categories = [
@@ -108,7 +109,24 @@ export function Editor({ project = {}, submit, busy }) {
           />
         </label>
         <label>
-          Repository or demo URL (optional)
+          GitHub repository (optional)
+          <input
+            type="url"
+            name="githubUrl"
+            maxLength={500}
+            defaultValue={project.githubUrl || ""}
+            placeholder="https://github.com/owner/project"
+            onChange={({ target }) =>
+              target.setCustomValidity(
+                target.value && !repositoryUrl(target.value)
+                  ? repositoryHint
+                  : "",
+              )
+            }
+          />
+        </label>
+        <label>
+          Live demo URL (optional)
           <input
             type="url"
             name="url"

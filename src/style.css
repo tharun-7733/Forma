@@ -1471,3 +1471,23 @@ form .cover {
 article:hover .custom img {
   transform: scale(1.045);
 }
+.project-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.project-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  color: #dedaff;
+  transition: 0.2s;
+}
+.project-links a:hover {
+  background: #29253f;
+  border-color: #8676df;
+}

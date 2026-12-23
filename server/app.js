@@ -1,3 +1,4 @@
+import { repositoryUrl, repositoryHint } from "../shared/repository.js";
 import express from "express";
 import { rateLimit } from "express-rate-limit";
 import helmet from "helmet";
@@ -31,6 +32,13 @@ const project = z.object({
     "Other",
   ]),
   cover: z.enum(["wave", "mint", "orbit", "sun", "tiles", "flow"]),
+  githubUrl: z
+    .string()
+    .trim()
+    .max(500)
+    .refine((v) => !v || !!repositoryUrl(v), repositoryHint)
+    .transform(repositoryUrl)
+    .default(""),
   url: z.union([z.literal(""), z.url({ protocol: /^https?$/ }).max(500)]),
 });
 export function createApp(db) {
@@ -87,6 +95,10 @@ export function createApp(db) {
     const byId = new Map(authors.map((a) => [a._id, a]));
     return rows.map(({ votes, comments, owner, ...p }) => ({
       ...p,
+      // Older projects had one URL field for both repository and demo.
+      ...(!p.githubUrl && repositoryUrl(p.url || "")
+        ? { githubUrl: repositoryUrl(p.url), url: "" }
+        : {}),
       ...(p.imageId
         ? { thumbnailUrl: "/api/thumbnails/" + p._id + "?v=" + p.imageId }
         : {}),
