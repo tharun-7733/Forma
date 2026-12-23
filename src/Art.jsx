@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import {
   AudioLines,
   GitBranch,
@@ -15,160 +15,195 @@ export const themes = {
   tiles: Blocks,
   flow: Workflow,
 };
+const repeat = (count, draw) =>
+  Array.from({ length: count }, (_, index) => draw(index));
+
+function Waves() {
+  const id = useId();
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="1" y2="0">
+          <stop stopColor="#5d57ff" />
+          <stop offset=".25" stopColor="#d3aeff" />
+          <stop offset=".5" stopColor="#b27dff" />
+          <stop offset=".8" stopColor="#f1beff" />
+          <stop offset="1" stopColor="#8055ff" />
+        </linearGradient>
+      </defs>
+      {[0, 1].map((k) => (
+        <g
+          key={k}
+          className="audio"
+          transform={k ? "translate(420 215) rotate(180)" : ""}
+          fill="none"
+          stroke={"url(#" + id + ")"}
+        >
+          {repeat(56, (i) => (
+            <path
+              key={i}
+              d={`M-32 ${46 + i * 2.25} C 68 ${-52 + i * 1.5}, 112 ${57 - i * 0.72}, 187 ${26 + i * 0.25} S 290 ${-25 - i}, 468 ${130 + i * 1.7}`}
+              strokeWidth=".78"
+              opacity={0.16 + i * 0.012}
+            />
+          ))}
+        </g>
+      ))}
+    </>
+  );
+}
+function Circuit() {
+  const id = useId();
+  return (
+    <>
+      <defs>
+        <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+          <stop stopColor="#9affe1" />
+          <stop offset=".14" stopColor="#18eda1" />
+          <stop offset=".5" stopColor="#087e60" />
+          <stop offset="1" stopColor="#053837" />
+        </linearGradient>
+      </defs>
+      {[0, 1].map((k) => (
+        <g key={k} transform={k ? "translate(420 210) rotate(180)" : ""}>
+          {repeat(13, (i) => (
+            <g
+              key={i}
+              className="trace"
+              transform={`translate(${i * 5} ${-i * 11})`}
+              style={{ "--idx": i }}
+            >
+              <path
+                d="M-195 109 L-44 24 Q-36 19 -27 24 L98 96 Q107 101 98 106 L-29 179 Q-35 183 -42 179Z"
+                fill="#064536"
+                stroke={"url(#" + id + ")"}
+                strokeWidth="1.5"
+              />
+              <path
+                d="M-28 24 L98 96 Q107 101 98 106 L-29 179"
+                fill="none"
+                stroke="#baffdc"
+                strokeWidth=".9"
+              />
+            </g>
+          ))}
+        </g>
+      ))}
+    </>
+  );
+}
+function Planet() {
+  const id = useId();
+  return (
+    <>
+      <defs>
+        <radialGradient id={id} cx="50%" cy="50%" r="50%">
+          <stop offset=".74" stopColor="#100912" />
+          <stop offset=".89" stopColor="#2b1219" />
+          <stop offset=".955" stopColor="#7e2619" />
+          <stop offset=".99" stopColor="#ff6f2f" />
+          <stop offset="1" stopColor="#fffad6" />
+        </radialGradient>
+      </defs>
+      {repeat(88, (i) => (
+        <circle
+          key={i}
+          cx={(i * 19.53) % 412}
+          cy={(i * i * 11.5) % 180}
+          r={i % 7 === 0 ? 0.9 : 0.45}
+          fill="#ffeac3"
+          opacity={0.35 + (i % 4) * 0.17}
+        />
+      ))}
+      <g className="horizon">
+        <circle cx="235" cy="520" r="393" fill={"url(#" + id + ")"} />
+        <circle
+          cx="235"
+          cy="520"
+          r="396"
+          fill="none"
+          stroke="#fd9c54"
+          opacity=".26"
+        />
+      </g>
+      <circle
+        cx="90"
+        cy="52"
+        r="18"
+        fill="#1f1018"
+        stroke="#e97952"
+        strokeWidth=".65"
+      />
+      <path d="M101 38a17 17 0 0 1 -16 31a18 18 0 0 0 16-31" fill="#ffa568" />
+    </>
+  );
+}
+function Rays() {
+  return repeat(70, (i) => (
+    <path
+      key={i}
+      d="M210 105 V-160"
+      transform={`rotate(${(360 / 70) * i} 210 105)`}
+      stroke="#ffdf83"
+      strokeWidth={i % 2 ? 1 : 2}
+      opacity=".42"
+    />
+  ));
+}
+function Tiles() {
+  return repeat(24, (i) => (
+    <rect
+      key={i}
+      x={(i % 6) * 78 - 24}
+      y={Math.floor(i / 6) * 78 - 52}
+      width="76"
+      height="76"
+      rx={(i % 3) * 19}
+      fill="#a0dcff"
+      opacity={0.08 + (i % 5) * 0.07}
+    />
+  ));
+}
+function Flow() {
+  return repeat(36, (i) => (
+    <circle
+      key={i}
+      cx={i % 2 ? 420 : 0}
+      cy="105"
+      r={25 + i * 5}
+      fill="none"
+      stroke="#ff9dbf"
+      strokeWidth="1.4"
+      opacity=".65"
+    />
+  ));
+}
+const artwork = {
+  wave: Waves,
+  mint: Circuit,
+  orbit: Planet,
+  sun: Rays,
+  tiles: Tiles,
+  flow: Flow,
+};
+
 export function Cover({ project: { cover, title } }) {
-  const Icon = themes[cover];
+  const Icon = themes[cover],
+    Background = artwork[cover];
   return (
     <div className={"cover " + cover}>
       <svg
-        viewBox="0 0 400 180"
+        className="pattern"
+        viewBox="0 0 420 210"
         preserveAspectRatio="xMidYMid slice"
         aria-hidden="true"
       >
-        {cover === "wave" &&
-          Array.from({ length: 39 }, (_, i) => (
-            <path
-              key={i}
-              d={`M-30 ${60 + i * 3} Q45 ${-30 + i * 4} 108 ${94 + i * 2} T247 ${120 + i * 2} T435 ${i * 5 - 40}`}
-              fill="none"
-              stroke="#ab91ff"
-              opacity=".52"
-              strokeWidth=".8"
-            />
-          ))}
-        {cover === "mint" &&
-          [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
-            <g
-              key={i}
-              transform={`translate(${i * 12} ${-i * 8})`}
-              fill="none"
-              stroke="#098264"
-              opacity=".32"
-            >
-              <path d="M-170 210 V115 Q-170 95 -150 95 H-74 Q-50 95 -50 70 V0" />
-              <path d="M235 280 V220 Q235 199 255 199 H319 Q339 199 339 179 V30" />
-            </g>
-          ))}
-        {cover === "orbit" && (
-          <g transform="rotate(-26 200 90)" fill="none" stroke="#ffc994">
-            {Array.from({ length: 13 }, (_, i) => (
-              <ellipse
-                key={i}
-                cx="200"
-                cy="90"
-                rx={165 + i * 8}
-                ry={61 + i * 5}
-                opacity=".65"
-              />
-            ))}
-            <circle cx="68" cy="127" r="11" fill="#ffefca" />
-            <circle cx="372" cy="48" r="5" fill="#ffefca" />
-          </g>
-        )}
-        {cover === "sun" &&
-          Array.from({ length: 50 }, (_, i) => (
-            <path
-              key={i}
-              d="M200 90 V-150"
-              transform={`rotate(${7.2 * i} 200 90)`}
-              stroke="#fff8cb"
-              strokeWidth="2"
-            />
-          ))}
-        {cover === "tiles" &&
-          Array.from({ length: 18 }, (_, i) => (
-            <rect
-              key={i}
-              x={(i % 6) * 72 - 16}
-              y={Math.floor(i / 6) * 72 - 20}
-              width="71"
-              height="71"
-              rx={(i % 3) * 18}
-              fill="#afccff"
-              opacity={0.1 + (i % 5) * 0.06}
-            />
-          ))}
-        {cover === "flow" &&
-          Array.from({ length: 20 }, (_, i) => (
-            <circle
-              key={i}
-              cx={i % 2 ? 400 : 0}
-              cy="90"
-              r={50 + i * 7}
-              fill="none"
-              stroke="#e74483"
-              opacity=".6"
-            />
-          ))}
+        <Background />
       </svg>
       <strong>
-        <Icon size={34} strokeWidth={2.5} />
+        <Icon size={35} strokeWidth={2.35} />
         <span>{title}</span>
       </strong>
     </div>
-  );
-}
-export function HeroArt() {
-  return (
-    <svg className="heroart" viewBox="0 0 455 240" aria-hidden="true">
-      <defs>
-        <linearGradient id="top" x2=".9" y2="1">
-          <stop stopColor="#a798ff" />
-          <stop offset="1" stopColor="#6241ef" />
-        </linearGradient>
-        <linearGradient id="edge">
-          <stop stopColor="#8466ff" />
-          <stop offset=".52" stopColor="#5e40df" />
-          <stop offset="1" stopColor="#372094" />
-        </linearGradient>
-        <pattern id="dots" width="16" height="16" patternUnits="userSpaceOnUse">
-          <circle cx="2" cy="2" r="1.1" fill="#a99ade" />
-        </pattern>
-        <path
-          id="plate"
-          d="M-103 -6 L-13 -54 Q0 -61 13 -54 L103 -6 Q115 0 103 7 L13 55 Q0 62 -13 55 L-103 7 Q-115 0 -103 -6Z"
-        />
-        <path
-          id="side"
-          d="M-109 0 V12 Q-109 16 -103 19 L-13 67 Q0 74 13 67 L103 19 Q109 16 109 12 V0Z"
-        />
-        <path
-          id="star"
-          d="M0 -16 Q2 -2 14 0 Q2 2 0 16 Q-2 2 -14 0 Q-2 -2 0 -16"
-        />
-      </defs>
-      <rect width="455" height="240" fill="url(#dots)" opacity=".55" />
-      <g fill="none" stroke="#9985ea" strokeDasharray="5 5">
-        <path d="M0 194 L327 18 L446 81 135 250 M36 69 L359 240 M80 7 L455 207" />
-      </g>
-      <g transform="translate(235 149)" stroke="#7252ed" strokeWidth="1.3">
-        <use href="#plate" y="25" fill="#c3b2fc" opacity=".48" stroke="none" />
-        <use href="#side" fill="#cdc3ff" />
-        <use href="#plate" fill="#f7f5ff" />
-        <g transform="translate(0 -36)">
-          <use href="#side" fill="#b2a2ff" />
-          <use href="#plate" fill="#ebe6ff" />
-        </g>
-        <g transform="translate(0 -74)">
-          <use href="#side" fill="url(#edge)" stroke="#4930bb" />
-          <use href="#plate" fill="url(#top)" />
-          <path
-            d="M-26 -19 L-49 0 L-26 19 M26 19 L49 0 L26 -19 M-11 26 L11 -26"
-            fill="none"
-            stroke="white"
-            strokeWidth="9"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            transform="matrix(.87 .47 -.87 .47 0 0)"
-          />
-        </g>
-      </g>
-      <g fill="#7853f7">
-        <use href="#star" x="96" y="84" />
-        <use href="#star" x="370" y="133" />
-        <use href="#star" transform="translate(334 32) scale(.6)" />
-        <circle cx="79" cy="151" r="4" />
-        <circle cx="405" cy="59" r="4" />
-      </g>
-    </svg>
   );
 }

@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { once } from "node:events";
 import { client, collections } from "./db.js";
 import { createApp } from "./app.js";
-test("KudosDev API with MongoDB", async (t) => {
+test("Forma API with MongoDB", async (t) => {
   const database = client.db("kudos_test_" + randomUUID());
   t.after(async () => {
     try {

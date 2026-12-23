@@ -1,6 +1,13 @@
 import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Plus, Heart, MessageCircle, Layers } from "lucide-react";
+import {
+  Plus,
+  Heart,
+  MessageCircle,
+  Compass,
+  Folder,
+  Bookmark,
+} from "lucide-react";
 import { Avatar, Modal } from "./Common";
 import { Gallery } from "./Gallery";
 import { api } from "./api";
@@ -8,7 +15,44 @@ import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import { Cover } from "./Art";
 import { Account, Editor } from "./Forms";
+function readSaved() {
+  try {
+    const ids = JSON.parse(localStorage.getItem("forma.saved") || "[]");
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
+}
 function App() {
+  const [saved, setSaved] = useState(readSaved);
+  const [savedOnly, setSavedOnly] = useState(false);
+  function toggleSaved(id) {
+    const next = saved.includes(id)
+      ? saved.filter((item) => item !== id)
+      : [...saved, id];
+    try {
+      localStorage.setItem("forma.saved", JSON.stringify(next));
+    } catch {
+      setError("Allow browser storage to save projects.");
+      return;
+    }
+    setSaved(next);
+  }
+  function bookmark(p) {
+    const active = saved.includes(p._id);
+    const label = (active ? "Unsave " : "Save ") + p.title;
+    return (
+      <button
+        className="bookmark"
+        aria-label={label}
+        title={label}
+        aria-pressed={active}
+        onClick={() => toggleSaved(p._id)}
+      >
+        <Bookmark size={17} fill={active ? "currentColor" : "none"} />
+      </button>
+    );
+  }
   const [me, setMe] = useState(null),
     [profile, setProfile] = useState(null);
   const [projects, setProjects] = useState(null),
@@ -22,7 +66,8 @@ function App() {
     setError("");
     setModal(page);
   }
-  function navigate(user = null) {
+  function navigate(user = null, collection = false) {
+    setSavedOnly(collection);
     setProfile(user);
     open();
     window.scrollTo(0, 0);
@@ -150,12 +195,22 @@ function App() {
       </div>
     );
   }
-  function tags(p) {
+  function tags(p, filter) {
     return (
       <div className="tags">
-        {p.tags.map((t) => (
-          <span key={t}>{t}</span>
-        ))}
+        {p.tags.map((t) =>
+          filter ? (
+            <button
+              key={t}
+              aria-label={"Search for " + t}
+              onClick={() => filter(t)}
+            >
+              {t}
+            </button>
+          ) : (
+            <span key={t}>{t}</span>
+          ),
+        )}
       </div>
     );
   }
@@ -165,21 +220,30 @@ function App() {
       <header>
         <div className="wrap bar">
           <button className="brand" onClick={() => navigate()}>
-            <Layers size={29} strokeWidth={2.7} />
-            KudosDev
+            <img src="/forma.svg" alt="" width="35" height="35" />
+            Forma
           </button>
           <nav>
             <button
-              className={!profile ? "active" : ""}
+              className={!profile && !savedOnly ? "active" : ""}
               onClick={() => navigate()}
             >
+              <Compass size={17} />
               Explore
             </button>
             <button
               className={mine ? "active" : ""}
               onClick={() => (me ? navigate(me) : authenticate("mine"))}
             >
+              <Folder size={17} />
               My projects
+            </button>
+            <button
+              className={savedOnly ? "active" : ""}
+              onClick={() => navigate(null, true)}
+            >
+              <Bookmark size={16} />
+              Saved
             </button>
           </nav>
           <div className="actions">
@@ -203,7 +267,11 @@ function App() {
       <main className="wrap">
         {!modal && alert}
         <Gallery
-          key={profile?._id || "all"}
+          key={profile?._id || (savedOnly ? "saved" : "all")}
+          explore={() => navigate()}
+          savedOnly={savedOnly}
+          saved={saved}
+          bookmark={bookmark}
           {...{
             profile,
             mine,
@@ -272,7 +340,10 @@ function App() {
           {modal === "detail" && (
             <>
               <h2>{selected.title}</h2>
-              <Cover project={selected} />
+              <div className="art">
+                <Cover project={selected} />
+                {bookmark(selected)}
+              </div>
               <footer>
                 {author(selected.author)}
                 {stats(selected)}

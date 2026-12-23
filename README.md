@@ -1,8 +1,8 @@
-# KudosDev
+# Forma
 
 A MERN web application for sharing software projects and collecting feedback. A developer can publish a project without building a portfolio site. Visitors can find examples by technology, explore a creator's work and ask questions.
 
-![KudosDev project gallery in Chrome](docs/explore.png)
+![Forma project gallery in Chrome](docs/explore.png)
 
 ## Try the workflow
 
@@ -11,6 +11,14 @@ A MERN web application for sharing software projects and collecting feedback. A 
 3. Select **Publish project**, choose a cover and enter a title, description, category and technologies. Add a repository or live demo URL if available.
 4. Open a project to give or remove kudos and post a comment. Sort the gallery by kudos, discussion or publication time.
 5. Open your own project to edit it or confirm deletion. Sign out from **My projects**.
+
+## Explore the interface
+
+- Drag the 3D knot to rotate it. Keyboard users can focus the artwork, rotate with the arrow keys and press Home to reset. The playback button pauses motion. Reduced-motion preferences start the scene paused, and browsers without WebGL use a still render.
+- Press **/** to focus search or select a technology tag. Switch between the grid and list using the controls next to the sort menu.
+- Select a bookmark to add a project to **Saved**. These bookmarks use local browser storage, are shared across accounts on that browser and do not sync across devices.
+
+[Project discussion](docs/detail.png) · [Narrow browser layout](docs/mobile.png)
 
 ## Run locally
 
@@ -32,7 +40,7 @@ npm run seed
 npm run dev
 ```
 
-Open [KudosDev](http://127.0.0.1:4182). The optional seed adds six fictional projects with sample discussions and kudos. Running it again skips existing sample records. Sample profiles have no login credentials.
+Open [Forma](http://127.0.0.1:4182). The optional seed adds six fictional projects with sample discussions and kudos. Running it again skips existing sample records. Sample profiles have no login credentials.
 
 The default MongoDB URI is `mongodb://127.0.0.1:27017/kudosdev_mern`. For Atlas, put your connection URI including a database name in `MONGODB_URI` in the ignored local .env file. The web server uses `PORT` and binds to loopback. Do not commit credentials.
 
@@ -50,6 +58,7 @@ This edition adapts the original KudosDev showcase concept with a new React inte
 | Area | Implementation |
 | --- | --- |
 | Web interface | React 19, Vite, Inter and Lucide. Gallery.jsx handles discovery, Forms.jsx handles account and project forms, and Art.jsx draws six SVG covers. |
+| Motion | Scene.jsx handles input and rendering. sculpture.js builds a WebGL surface by sweeping a tube around a trefoil curve. The shader computes reflections from the surface normals. |
 | API | Node.js and Express 5 serve same-origin JSON under /api. Zod validates requests before writes. The browser uses fetch. |
 | Accounts | auth.js uses Node's scrypt with per-account salts. A seven-day HttpOnly cookie identifies a database session. The server stores a digest of the session token and checks expiry on every request. |
 | Persistence | The MongoDB Node driver manages users, sessions and projects. Email has a unique index. A TTL index cleans up expired sessions. |
@@ -73,7 +82,7 @@ Writes require JSON. Validation failures return 400, missing authentication retu
 ## Verification
 
 - **npm test** runs Node integration tests against a real MongoDB instance. The database user must be allowed to create and drop a randomly named kudos_test_ database. Only that temporary database is dropped. Tests cover account validation, login, public profile fields, ownership, project writes, repeated votes, discussion, deletion, logout and expiration.
-- **npm run e2e** runs Playwright in installed Google Chrome against a running, seeded server on port 4182. Use a disposable development database. The test registers a random account, removes its test project and leaves the account in place. It also checks search, category filtering and the layout at two browser widths.
+- **npm run e2e** runs Playwright in installed Google Chrome against a running, seeded server on port 4182. Use a disposable development database. The test registers a random account, removes its test project and leaves the account in place. Other tests cover bookmarks, keyboard search, category filtering, animation controls, the WebGL fallback and gallery overflow at eleven browser widths.
 - **npm run build** compiles the production frontend into dist.
 
 ## Known limitations
