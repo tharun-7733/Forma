@@ -6,3 +6,7 @@ dist/
 *.log
 test-results/
 .local-db/
+
+.vercel/
+.env.*
+!.env.example

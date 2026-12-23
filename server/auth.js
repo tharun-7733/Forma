@@ -82,7 +82,9 @@ export function auth(api, { sessions, users }) {
       .cookie("kd_session", token, {
         httpOnly: true,
         sameSite: "lax",
-        secure: process.env.SECURE_COOKIE === "true",
+        secure:
+          process.env.NODE_ENV === "production" ||
+          process.env.SECURE_COOKIE === "true",
         maxAge,
       })
       .status(registering ? 201 : 200)

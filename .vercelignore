@@ -1,0 +1,7 @@
+.env*
+.local-db
+docs
+tests
+server/*.test.js
+test-results
+playwright.config.js

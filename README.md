@@ -51,6 +51,16 @@ npm run build
 npm start
 ```
 
+## Deploy to Vercel
+
+Import the repository as a Vite project. Vercel builds the React frontend into dist and routes /api requests to the Express function in api/index.js. Use a dedicated MongoDB Atlas database with an account limited to read and write operations on that database.
+
+1. Configure the host's production environment variable `MONGODB_URI` with an Atlas connection string including the database name. Never prefix it with VITE_ or commit the value.
+2. Set `SEED_DEMO=true` for the fictional examples. The sample records are inserted only when absent. Leave this setting unset to start empty.
+3. Deploy, check `/api/health` for HTTP 200 and open a sample discussion over HTTPS. Run automated tests only against a disposable local database.
+
+The API reuses one MongoDB connection pool per warm function instance. Production enables secure cookies, Helmet and per-instance request limits. Switching hosting providers may require adjusting trusted proxy settings.
+
 ## Architecture
 
 This edition adapts the original KudosDev showcase concept with a new React interface, Express API and MongoDB persistence. It does not import data from the earlier Firestore project.
@@ -87,7 +97,7 @@ Writes require JSON. Validation failures return 400, missing authentication retu
 
 ## Known limitations
 
-The gallery loads all projects and filters in the browser. Embedded discussions and voter lists suit a small demonstration dataset. Larger deployments need pagination and bounded data growth. Project views use dialogs without shareable URLs. Accounts have no email verification or password recovery. There are no file uploads or live push updates. Before internet hosting, configure HTTPS, secure cookies, request throttling and moderation.
+The gallery loads all projects and filters in the browser. Embedded discussions and voter lists suit a small demonstration dataset. Larger deployments need pagination and bounded data growth. Project views use dialogs without shareable URLs. Accounts have no email verification or password recovery. There are no file uploads or live push updates. The demo assumes HTTPS at the hosting proxy. Request limits are per process and there is no content moderation.
 
 ## AI development experience
 

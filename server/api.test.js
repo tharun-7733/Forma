@@ -30,6 +30,10 @@ test("Forma API with MongoDB", async (t) => {
     assert.equal(r.status, status, JSON.stringify(data));
     return { data, cookie: r.headers.get("set-cookie")?.split(";")[0] };
   }
+  await t.test("readiness checks the projects collection", async () => {
+    const { data } = await call("GET", "health", 200);
+    assert.deepEqual(data, { status: "ok" });
+  });
   const account = {
     name: "Ada",
     email: "ada@example.com",

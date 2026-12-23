@@ -1,4 +1,6 @@
 import express from "express";
+import { rateLimit } from "express-rate-limit";
+import helmet from "helmet";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { auth, requireUser, publicFields } from "./auth.js";
@@ -21,7 +23,32 @@ export function createApp(db) {
   const app = express(),
     api = express.Router();
   app.disable("x-powered-by");
+  if (process.env.NODE_ENV === "production") {
+    if (process.env.VERCEL === "1" || process.env.TRUST_PROXY === "1")
+      app.set("trust proxy", 1);
+    app.use(helmet());
+    const limit = (count, windowMs) =>
+      rateLimit({
+        limit: count,
+        windowMs,
+        standardHeaders: "draft-8",
+        legacyHeaders: false,
+        message: {
+          error: "Too many requests. Please wait before trying again.",
+        },
+      });
+    api.use(limit(180, 60_000));
+    api.use(["/register", "/login"], limit(20, 15 * 60_000));
+  }
   app.use("/api", api);
+  api.get("/health", async (req, res) => {
+    try {
+      await projects.findOne({}, { projection: { _id: 1 }, maxTimeMS: 2000 });
+      res.status(200).json({ status: "ok" });
+    } catch {
+      res.status(503).json({ status: "unavailable" });
+    }
+  });
   api.use(express.json({ limit: "32kb" }));
   api.use((req, res, next) => {
     res.set("Cache-Control", "no-store");
