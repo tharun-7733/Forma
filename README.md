@@ -124,18 +124,30 @@ The gallery loads all projects and filters in the browser. Embedded discussions 
 
 ## AI development experience
 
-The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) reviewed three excerpts from the working application in one chat. The prompts asked for expected behavior and a concrete test for each feature. Codex operated the extension, assisted with implementation and ran the checks below separately from Code0.
+Forma is a MERN application where developers publish projects and manage public profiles. Code0 reviewed three backend workflows in VS Code and proposed a test for each. Codex ran the integration tests separately against a temporary MongoDB database. Codex also assisted with implementation and test automation.
 
-### 1. Recognizing GitHub repository links
+### 1. Session expiry and authentication
 
-Code0 explained why a clone link ending in `.git` can identify a repository while an issue link points to a different resource. Running [the URL helper](shared/repository.js) on the Forma clone URL returned `https://github.com/tharun-7733/Forma`. Appending `/issues/1` to the repository URL returned an empty string. The API rejects invalid repository links, and the browser test confirmed that removing a repository link preserves the separate live demo URL.
+**Code0 contribution.** Could an expired session still authorize a request while MongoDB waits to delete it? Code0 traced the Express middleware and identified the expiry check that runs whenever the application looks up a session.
 
-### 2. Preventing duplicate kudos
+**Independent verification.** The test set the session expiry time in the past, then attempted to publish a project. A separate check repeated the publish request after logout.
 
-Code0 traced the [MongoDB update](server/app.js) and predicted that two positive votes from one account would count once. The [integration test](server/api.test.js) sent both requests, checked that the API returned one kudo, then withdrew the vote and read the stored document. The array was empty. This confirmed that retries do not inflate the count and that removal persists.
+**Outcome.** Both requests returned HTTP 401. The middleware checks the expiry time directly, so it does not depend on the timing of MongoDB’s background cleanup.
 
-### 3. Checking the thumbnail crop
+### 2. Project ownership and API permissions
 
-Code0 predicted that a square image would lose equal strips at the top and bottom. A separate check of the [thumbnail component](src/Thumbnail.jsx) used a simulated 1,000 × 1,000 bitmap and recorded the canvas drawing arguments. The image was drawn at (0, −240) with dimensions of 960 × 960. The 960 × 480 canvas therefore crops 240 pixels from the top and bottom, preserving proportions. The [Chrome test](tests/showcase.spec.js) also verified that an uploaded cover survives an edit and can be replaced with a built-in theme.
+**Code0 contribution.** Code0 identified the two conditions that must match before MongoDB updates or deletes a project. It suggested testing the same project with two accounts to distinguish signing in from having permission to edit.
 
-[Code0 review and verification notes](docs/CODE0.md)
+**Independent verification.** Account A created a project. Account B tried to edit it and then delete it. Both requests returned HTTP 404. Account A then changed the title to “Edited” and retrieved the project list.
+
+**Outcome.** The list showed the new title. The owner could still update the project after both requests from the second account failed.
+
+### 3. Public profile data and MongoDB field selection
+
+**Code0 contribution.** Code0 explained how the MongoDB query selects the fields visible to visitors. It recommended comparing the entire public response with the expected object so that an extra field would cause the test to fail.
+
+**Independent verification.** The test updated the display name to “Alice” and the biography to “Builder” through PATCH /api/me. It then requested the public profile without signing in and checked every field in the response.
+
+**Outcome.** The public endpoint returned HTTP 200 with exactly three fields, the account ID, name and biography. Both edits appeared, and the response contained no email or password data.
+
+[Reproduce the three checks](docs/CODE0.md)

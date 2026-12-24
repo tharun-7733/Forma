@@ -1,33 +1,17 @@
-# Forma development review
+# Forma backend verification
 
-[Read the three Code0 activities and results](../README.md#ai-development-experience)
+[Code0 development report](../README.md#ai-development-experience)
 
-## Review method
-
-The Code0 chat in VS Code used its Codex provider. The initial folder lookup failed, so the follow-up supplied short inline excerpts and a description of the repository URL pattern. The review covered existing behavior. Code0 did not change the files or run the verification tests.
+Code0 in VS Code used the Codex provider to review three inline excerpts. The review focused on application behavior, API testing and MongoDB queries. The extension suggested checks without editing the application or running the tests.
 
 ## Reproduce the checks
 
-Follow the [local setup](../README.md#run-locally) first. Use a local test database and keep production credentials out of the workspace.
+Follow the [local setup](../README.md#run-locally). Use a local MongoDB instance with permission to create and drop a temporary database. Run `npm test` from the repository root. The [integration suite](../server/api.test.js) starts Express on a temporary port and removes its test database afterward.
 
-### GitHub links
+| Workflow | Implementation | Expected result |
+| --- | --- | --- |
+| Session expiry | [Authentication middleware](../server/auth.js) and [TTL index](../server/db.js) | Publishing after logout or expiry returns 401. |
+| Project ownership | [Project update and deletion](../server/app.js) | A second account receives 404 for both writes. The owner can still edit the project and retrieve the new title. |
+| Public profile | [Profile routes and public field selection](../server/auth.js) | After an edit, the public response contains exactly `_id`, `name` and `bio` with the updated values. |
 
-Run this command in the repository root. It prints the normalized repository URL followed by an empty string.
-
-```sh
-node --input-type=module -e '
-import { repositoryUrl } from "./shared/repository.js"
-for (const suffix of [".git", "/issues/1"]) {
-  console.log(JSON.stringify(repositoryUrl("https://github.com/tharun-7733/Forma" + suffix)))
-}'
-```
-
-### Votes
-
-Run `npm test` and locate the test named “kudos are idempotent and comments persist” in [server/api.test.js](../server/api.test.js). Compare the API count after two requests with the stored votes array after withdrawal.
-
-### Thumbnails
-
-In [src/Thumbnail.jsx](../src/Thumbnail.jsx), the larger of the width and height scale factors determines the size. For a 1,000-pixel square the larger factor is 0.96. The vertical offset is (480 − 960) / 2, or −240 pixels.
-
-Run `npm run e2e` with the seeded local app running. The publishing test uploads a PNG, checks the saved image width, edits the title and then switches back to a theme.
+All three checks passed in a local run against a temporary MongoDB database.
