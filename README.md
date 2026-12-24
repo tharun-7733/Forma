@@ -1,12 +1,14 @@
 # Forma
 
-[Open the live demo](https://formaelite.vercel.app)
+[Live demo](https://formaelite.vercel.app) · [Run locally](#run-locally) · [Tests](#verification) · [Code0 review](#ai-development-experience)
 
 A MERN web application for sharing software projects and collecting feedback. A developer can publish a project without building a portfolio site. Visitors can find examples by technology, explore a creator's work and ask questions.
 
 ![Forma project gallery in Chrome](docs/explore.png)
 
-## Try the workflow
+## Features and workflow
+
+Visitors can browse projects and read discussions without signing in. Create an account to publish, comment or give kudos. Only the author can edit or delete a project.
 
 1. Search for **Web Audio**, open **Sonora** and select the author's name to view their projects. Clear the search or use Explore to return.
 2. Select **Sign in → New here? Create an account**. Open **My projects → Edit profile** to add a bio.
@@ -22,9 +24,24 @@ A MERN web application for sharing software projects and collecting feedback. A 
 
 [Project discussion](docs/detail.png) · [Narrow browser layout](docs/mobile.png)
 
+## Technology stack
+
+- **Frontend** — React 19, Vite, WebGL and CSS
+- **Backend** — Node.js, Express 5 and Zod
+- **Database** — MongoDB with the official Node.js driver and Atlas for the live demo
+- **Testing** — Node’s test runner and Playwright with Chrome
+- **Deployment** — Vercel for the frontend and Express function
+
 ## Run locally
 
 Use Node.js 24 LTS, npm and MongoDB 7 or later. Run these commands in the folder containing this README. No Firebase account or Python runtime is needed.
+
+Clone the repository and enter the project folder.
+
+```sh
+git clone https://github.com/tharun-7733/Forma.git
+cd Forma
+```
 
 Start a local MongoDB service on port 27017. If you have the mongod executable but no running service, keep this command running in a separate terminal.
 
@@ -33,7 +50,7 @@ mkdir -p .local-db
 mongod --dbpath .local-db --bind_ip 127.0.0.1 --port 27017
 ```
 
-Then install dependencies and start the web application.
+In the project folder, install dependencies and start the web application. Skip the copy command if you already have a local .env file.
 
 ```sh
 npm ci
@@ -80,6 +97,8 @@ This edition adapts the original KudosDev showcase concept with a new React inte
 
 | Method and path under /api | Behavior |
 | --- | --- |
+| GET /health | Check database readiness |
+| GET /thumbnails/:id | Fetch a project’s custom JPEG cover |
 | POST /register, /login, /logout | Create account, start session or invalidate session |
 | GET /me, PATCH /me | Read current identity or edit display name and bio |
 | GET /users/:id | Read public profile |
@@ -93,6 +112,8 @@ Writes require JSON. Validation failures return 400, missing authentication retu
 
 ## Verification
 
+The submission build passed `npm run build`, all eight Node test results and all six Playwright tests. The checks ran locally with a separate MongoDB database.
+
 - **npm test** runs Node integration tests against a real MongoDB instance. The database user must be allowed to create and drop a randomly named kudos_test_ database. Only that temporary database is dropped. Tests cover account validation, login, public profile fields, ownership, project writes, repeated votes, discussion, deletion, logout and expiration.
 - **npm run e2e** runs Playwright in installed Google Chrome against a running, seeded server on port 4182. Use a disposable development database. The test registers a random account, removes its test project and leaves the account in place. Other tests cover bookmarks, keyboard search, category filtering, animation controls, the WebGL fallback and gallery overflow at eleven browser widths.
 - **npm run build** compiles the production frontend into dist.
@@ -103,4 +124,18 @@ The gallery loads all projects and filters in the browser. Embedded discussions 
 
 ## AI development experience
 
-Codex assisted with the redesign, implementation and test automation. Code0 activities are pending independent verification. The [Code0 worksheet](docs/CODE0.md) lists proposed development tasks. Replace this paragraph with the completed activity summaries before submission.
+The [Code0 VS Code extension](https://marketplace.visualstudio.com/items?itemName=frigga.code0) reviewed three excerpts from the working application in one chat. The prompts asked for expected behavior and a concrete test for each feature. Codex operated the extension, assisted with implementation and ran the checks below separately from Code0.
+
+### 1. Recognizing GitHub repository links
+
+Code0 explained why a clone link ending in `.git` can identify a repository while an issue link points to a different resource. Running [the URL helper](shared/repository.js) on the Forma clone URL returned `https://github.com/tharun-7733/Forma`. Appending `/issues/1` to the repository URL returned an empty string. The API rejects invalid repository links, and the browser test confirmed that removing a repository link preserves the separate live demo URL.
+
+### 2. Preventing duplicate kudos
+
+Code0 traced the [MongoDB update](server/app.js) and predicted that two positive votes from one account would count once. The [integration test](server/api.test.js) sent both requests, checked that the API returned one kudo, then withdrew the vote and read the stored document. The array was empty. This confirmed that retries do not inflate the count and that removal persists.
+
+### 3. Checking the thumbnail crop
+
+Code0 predicted that a square image would lose equal strips at the top and bottom. A separate check of the [thumbnail component](src/Thumbnail.jsx) used a simulated 1,000 × 1,000 bitmap and recorded the canvas drawing arguments. The image was drawn at (0, −240) with dimensions of 960 × 960. The 960 × 480 canvas therefore crops 240 pixels from the top and bottom, preserving proportions. The [Chrome test](tests/showcase.spec.js) also verified that an uploaded cover survives an edit and can be replaced with a built-in theme.
+
+[Code0 review and verification notes](docs/CODE0.md)

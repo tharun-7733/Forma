@@ -1,38 +1,33 @@
-# Code0 development worksheet
+# Forma development review
 
-Open just the KudosDev-MERN folder in VS Code. Use the installed Code0 extension for three to five real development activities. Keep connection strings, local environment files, database files and personal data out of prompts. These are suggested tasks, not evidence of completed work.
+[Read the three Code0 activities and results](../README.md#ai-development-experience)
 
-## 1. Trace the publication workflow
+## Review method
 
-> Follow a new project from Editor in src/Forms.jsx through src/main.jsx and src/api.js into server/app.js. Explain where author identity is assigned, which inputs are normalized and what the browser shows when validation fails. Suggest one focused usability improvement.
+The Code0 chat in VS Code used its Codex provider. The initial folder lookup failed, so the follow-up supplied short inline excerpts and a description of the repository URL pattern. The review covered existing behavior. Code0 did not change the files or run the verification tests.
 
-Independently publish one project, then try a comma-only technology list. Compare the browser's Network panel with the validation schema. Explain why a project cannot be published under an arbitrary author ID.
+## Reproduce the checks
 
-## 2. Improve validation feedback
+Follow the [local setup](../README.md#run-locally) first. Use a local test database and keep production credentials out of the workspace.
 
-> In src/Forms.jsx, suggest a small accessible inline check for a comma-separated list of one to six nonempty technologies with at most 24 characters each. Preserve server validation and match the deduplication behavior of src/main.jsx. Explain the proposed change.
+### GitHub links
 
-Try blank tokens, duplicates, six distinct items, seven items and a 25-character item. Check that a valid project still saves. Record what you changed or declined and why.
+Run this command in the repository root. It prints the normalized repository URL followed by an empty string.
 
-## 3. Check MongoDB vote behavior
+```sh
+node --input-type=module -e '
+import { repositoryUrl } from "./shared/repository.js"
+for (const suffix of [".git", "/issues/1"]) {
+  console.log(JSON.stringify(repositoryUrl("https://github.com/tharun-7733/Forma" + suffix)))
+}'
+```
 
-> Explain the MongoDB update operators in the kudos route in server/app.js. Propose an integration assertion in server/api.test.js for two separate signed-in accounts voting on one project, followed by one removing its vote.
+### Votes
 
-Run npm test. Check that two distinct votes yield two kudos, a repeated vote keeps the count unchanged and one removal leaves one vote. Compare the API count with the stored voter list in the test database.
+Run `npm test` and locate the test named “kudos are idempotent and comments persist” in [server/api.test.js](../server/api.test.js). Compare the API count after two requests with the stored votes array after withdrawal.
 
-## 4. Extend the desktop browser workflow
+### Thumbnails
 
-> Read tests/showcase.spec.js and src/Gallery.jsx. Propose a Playwright test that searches for an unmatched technology, verifies the empty state, clears the filters and verifies the seeded gallery returns. Prefer accessible locators.
+In [src/Thumbnail.jsx](../src/Thumbnail.jsx), the larger of the width and height scale factors determines the size. For a 1,000-pixel square the larger factor is 0.96. The vertical offset is (480 − 960) / 2, or −240 pixels.
 
-Run npm run e2e with the seeded app running, then repeat the interaction manually in Chrome. Check the search field and project list after clearing the filters.
-
-## What to record in README.md
-
-For each activity that actually took place, write a short first-person summary with the following information.
-
-- What problem did I give Code0 and which files were involved?
-- What did Code0 suggest? What did I accept, modify or reject, and why?
-- What did I check myself? Include the command or manual input, expected behavior and observed result.
-- What changed in the final implementation or in my understanding?
-
-After completing the entries, remove the pending language and any unused prompts from the submission. Run the build and both test suites again after edits.
+Run `npm run e2e` with the seeded local app running. The publishing test uploads a PNG, checks the saved image width, edits the title and then switches back to a theme.
