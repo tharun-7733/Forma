@@ -109,8 +109,9 @@ p {
 }
 
 .wrap {
-  width: min(1240px, 89%);
+  width: 99%;
   margin-inline: auto;
+  padding-inline: 5px;
 }
 
 header {
@@ -253,6 +254,7 @@ nav .active svg {
 
 main {
   padding-bottom: 64px;
+  overflow-x: clip;
 }
 
 .hero {
@@ -1211,10 +1213,7 @@ form .cover {
   }
 }
 
-@media (max-width: 1160px) {
-  .wrap {
-    width: 100%;
-  }
+@media (max-width: 1180px) {
 
   .filters button {
     padding-inline: 11px;
@@ -1423,9 +1422,6 @@ form .cover {
 }
 
 @media (max-width: 620px) {
-  .wrap {
-    width: 91%;
-  }
 
   .hero {
     display: grid;
